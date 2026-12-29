@@ -55,7 +55,12 @@ class PreemptConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -86,7 +91,12 @@ class PreemptConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
@@ -98,7 +108,9 @@ class PreemptConnector(BaseConnector):
                 msg.append(error.get("message").strip("."))
 
         if msg:
-            message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, ".".join(msg))
+            message = "Error from server. Status Code: {} Data from server: {}".format(
+                r.status_code, ".".join(msg)
+            )
         else:
             # You should process the error returned in the json
             message = "Error from server. Status Code: {} Data from server: {}".format(
@@ -154,7 +166,9 @@ class PreemptConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = self.platform_address + "/api/public/graphql"
@@ -162,9 +176,20 @@ class PreemptConnector(BaseConnector):
         headers = {"Content-Type": "application/json", "Authorization": f"Bearer {self.api_token}"}
 
         try:
-            r = request_func(url, headers=headers, json={"query": data}, verify=config.get("verify_server_cert", True), **kwargs)
+            r = request_func(
+                url,
+                headers=headers,
+                json={"query": data},
+                verify=config.get("verify_server_cert", True),
+                **kwargs,
+            )
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -294,7 +319,8 @@ class PreemptConnector(BaseConnector):
                     # Remove the invalid types, but still query on the rest of the valid ones
             if len(types) == 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, "All types provided are invalid. Refer to Preempt TimelineEventType API documentation for valid types"
+                    phantom.APP_ERROR,
+                    "All types provided are invalid. Refer to Preempt TimelineEventType API documentation for valid types",
                 )
             types = f"types: {types}".replace("'", "")
 
@@ -308,7 +334,9 @@ class PreemptConnector(BaseConnector):
             elif bool(limit) is True and int(limit) <= 0:
                 return action_result.set_status(phantom.APP_ERROR, "Limit must be greater than 0")
             elif bool(limit) is True and int(limit) > 1000:
-                return action_result.set_status(phantom.APP_ERROR, "Limit cannot be greater than 1000")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Limit cannot be greater than 1000"
+                )
             else:
                 result_limit = int(limit)
 
@@ -385,12 +413,19 @@ class PreemptConnector(BaseConnector):
         summary["num_results"] = num_results
 
         if len(invalid_types) == 1:
-            summary["type_parameter_error"] = f"{invalid_types[0]} is invalid and was not used in the query"
+            summary["type_parameter_error"] = (
+                f"{invalid_types[0]} is invalid and was not used in the query"
+            )
         elif len(invalid_types) > 1:
             types_formatted = "".join(
-                [f"and {item}" if idx + 1 == len(invalid_types) else f"{item}, " for idx, item in enumerate(invalid_types)]
+                [
+                    f"and {item}" if idx + 1 == len(invalid_types) else f"{item}, "
+                    for idx, item in enumerate(invalid_types)
+                ]
             )
-            summary["type_parameter_error"] = f"{types_formatted} are invalid and were not used in the query"
+            summary["type_parameter_error"] = (
+                f"{types_formatted} are invalid and were not used in the query"
+            )
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
@@ -481,7 +516,9 @@ class PreemptConnector(BaseConnector):
             summary["result"] = "No entities updated"
             return action_result.set_status(phantom.APP_ERROR)
         else:
-            summary["result"] = "{} was added to the watch list".format(result["updatedEntities"][0]["primaryDisplayName"])
+            summary["result"] = "{} was added to the watch list".format(
+                result["updatedEntities"][0]["primaryDisplayName"]
+            )
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
@@ -523,7 +560,9 @@ class PreemptConnector(BaseConnector):
             summary["result"] = "No entities updated"
             return action_result.set_status(phantom.APP_ERROR)
         else:
-            summary["result"] = "{} was removed from the watch list".format(result["updatedEntities"][0]["primaryDisplayName"])
+            summary["result"] = "{} was removed from the watch list".format(
+                result["updatedEntities"][0]["primaryDisplayName"]
+            )
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
@@ -668,16 +707,24 @@ class PreemptConnector(BaseConnector):
             result = response.get("data", {})
             action_result.add_data(result)
 
-            summary["num_comments"] = len(result.get("addCommentToIncident", {}).get("incident", {}).get("comments", []))
+            summary["num_comments"] = len(
+                result.get("addCommentToIncident", {}).get("incident", {}).get("comments", [])
+            )
             summary["comment_status"] = "Comment successfully added to incident"
 
         if not stage or not reason:
-            summary["life_cycle_state"] = "Life cycle stage not updated. Both stage and reason parameters must be included in action request"
+            summary["life_cycle_state"] = (
+                "Life cycle stage not updated. Both stage and reason parameters must be included in action request"
+            )
             if not comment:
-                return action_result.set_status(phantom.APP_ERROR, PREEMPT_INVALID_UPDATE_INCIDENT_PARAMS)
+                return action_result.set_status(
+                    phantom.APP_ERROR, PREEMPT_INVALID_UPDATE_INCIDENT_PARAMS
+                )
 
         if not stage and not reason and not comment:
-            return action_result.set_status(phantom.APP_ERROR, PREEMPT_INVALID_UPDATE_INCIDENT_PARAMS)
+            return action_result.set_status(
+                phantom.APP_ERROR, PREEMPT_INVALID_UPDATE_INCIDENT_PARAMS
+            )
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
@@ -717,7 +764,12 @@ class PreemptConnector(BaseConnector):
         url = f"{self.get_phantom_base_url()}rest/container/{container_id}"
 
         try:
-            r = requests.post(url, data=json.dumps(updated), verify=verify_server_cert, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r = requests.post(
+                url,
+                data=json.dumps(updated),
+                verify=verify_server_cert,
+                timeout=DEFAULT_REQUEST_TIMEOUT,
+            )
             resp_json = r.json()
         except Exception as e:
             self.debug_print("Exception occurred while updating container", e)
@@ -733,7 +785,9 @@ class PreemptConnector(BaseConnector):
         # Check for and add comments as artifacts
         try:
             for comment in incident["comments"]:
-                if not self._get_artifact_id("{}-{}-{}".format(container_id, "comment", comment["timestamp"]), container_id):
+                if not self._get_artifact_id(
+                    "{}-{}-{}".format(container_id, "comment", comment["timestamp"]), container_id
+                ):
                     self._handle_comment(comment, container_id, "Comment", artifact_list)
         except:
             pass
@@ -741,15 +795,22 @@ class PreemptConnector(BaseConnector):
         # Check for and add compromised entities as artifacts
         try:
             for entity in incident["compromisedEntities"]:
-                if not self._get_artifact_id("{}-{}-{}".format(container_id, "compromisedEntity", entity["creationTime"]), container_id):
-                    self._handle_compromised_entity(entity, container_id, "Compromised Entity", artifact_list)
+                if not self._get_artifact_id(
+                    "{}-{}-{}".format(container_id, "compromisedEntity", entity["creationTime"]),
+                    container_id,
+                ):
+                    self._handle_compromised_entity(
+                        entity, container_id, "Compromised Entity", artifact_list
+                    )
         except:
             pass
 
         # Check for and add alert events as artifacts
         try:
             for event in incident["alertEvents"]:
-                if not self._get_artifact_id("{}-{}-{}".format(container_id, "alertEvent", event["timestamp"]), container_id):
+                if not self._get_artifact_id(
+                    "{}-{}-{}".format(container_id, "alertEvent", event["timestamp"]), container_id
+                ):
                     self._handle_alert_event(event, container_id, "Alert Event", artifact_list)
         except:
             pass
@@ -793,7 +854,9 @@ class PreemptConnector(BaseConnector):
         artifact["label"] = "comment"
         artifact["container_id"] = container_id
         # Comments do not have IDs, so using timestamp instead
-        artifact["source_data_identifier"] = "{}-{}-{}".format(container_id, "comment", comment["timestamp"])
+        artifact["source_data_identifier"] = "{}-{}-{}".format(
+            container_id, "comment", comment["timestamp"]
+        )
 
         artifact_cef = dict()
 
@@ -810,10 +873,14 @@ class PreemptConnector(BaseConnector):
     def _handle_compromised_entity(self, entity, container_id, base_name, artifact_list):
         artifact = dict()
 
-        artifact["name"] = '{}: {} "{}"'.format(base_name, entity["type"], entity["primaryDisplayName"])
+        artifact["name"] = '{}: {} "{}"'.format(
+            base_name, entity["type"], entity["primaryDisplayName"]
+        )
         artifact["label"] = "compromised_entity"
         artifact["container_id"] = container_id
-        artifact["source_data_identifier"] = "{}-{}-{}".format(container_id, "compromisedEntity", entity["creationTime"])
+        artifact["source_data_identifier"] = "{}-{}-{}".format(
+            container_id, "compromisedEntity", entity["creationTime"]
+        )
 
         artifact_cef = dict()
 
@@ -834,7 +901,9 @@ class PreemptConnector(BaseConnector):
             artifact["name"] = "{}: {}".format(base_name, event["eventLabel"])
             artifact["label"] = "alert_event"
             artifact["container_id"] = container_id
-            artifact["source_data_identifier"] = "{}-{}-{}".format(container_id, "alertEvent", event["timestamp"])
+            artifact["source_data_identifier"] = "{}-{}-{}".format(
+                container_id, "alertEvent", event["timestamp"]
+            )
 
             artifact_cef = dict()
 
@@ -883,7 +952,9 @@ class PreemptConnector(BaseConnector):
         # Check for and add compromised entities as artifacts
         try:
             for entity in incident["compromisedEntities"]:
-                self._handle_compromised_entity(entity, container_id, "Compromised Entity", artifact_list)
+                self._handle_compromised_entity(
+                    entity, container_id, "Compromised Entity", artifact_list
+                )
         except:
             pass
 
@@ -987,7 +1058,9 @@ class PreemptConnector(BaseConnector):
         new_last_time = ""
         # Make rest call using query
         while True:
-            query = data.format(after=after, updated_after=updated_after, max_incidents=max_incidents)
+            query = data.format(
+                after=after, updated_after=updated_after, max_incidents=max_incidents
+            )
 
             ret_val, response = self._make_rest_call(action_result, data=query)
 
@@ -1015,7 +1088,12 @@ class PreemptConnector(BaseConnector):
                 incidents += tmp_incidents
                 new_last_time = tmp_incidents[-1]["endTime"]
 
-            has_next_page = response.get("data", {}).get("incidents", {}).get("pageInfo", {}).get("hasNextPage", False)
+            has_next_page = (
+                response.get("data", {})
+                .get("incidents", {})
+                .get("pageInfo", {})
+                .get("hasNextPage", False)
+            )
             if has_next_page is True:
                 after = 'after: "{}"'.format(response["data"]["incidents"]["pageInfo"]["endCursor"])
                 updated_after = ""
@@ -1125,7 +1203,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -1158,7 +1238,13 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r2 = requests.post(
+                login_url,
+                verify=verify,
+                data=data,
+                headers=headers,
+                timeout=DEFAULT_REQUEST_TIMEOUT,
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platform. Error: " + str(e))
