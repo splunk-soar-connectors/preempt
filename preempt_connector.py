@@ -24,7 +24,7 @@ from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from preempt_consts import *
+import preempt_consts as consts
 
 
 class RetVal(tuple):
@@ -229,7 +229,7 @@ class PreemptConnector(BaseConnector):
         attribute = param["attribute_type"]
         domain = param["domain"]
 
-        attribute_type = ATTRIBUTE_TYPES.get(attribute)
+        attribute_type = consts.ATTRIBUTE_TYPES.get(attribute)
 
         data = f"""{{
             entities({attribute_type}: {self._graphql_string(username)}
@@ -308,12 +308,12 @@ class PreemptConnector(BaseConnector):
         types = param.get("types")
         invalid_types = list()
         if types is None:
-            types = f"types: {TIMELINE_EVENT_TYPES}"
+            types = f"types: {consts.TIMELINE_EVENT_TYPES}"
         else:
             types = [i.strip().upper() for i in types.split(",")]
             types_list = copy.deepcopy(types)
             for item in types_list:
-                if item not in TIMELINE_EVENT_TYPES_LIST:
+                if item not in consts.TIMELINE_EVENT_TYPES_LIST:
                     invalid_types.append(item)
                     types.remove(item)
                     # Remove the invalid types, but still query on the rest of the valid ones
@@ -440,7 +440,7 @@ class PreemptConnector(BaseConnector):
         username = param["username"]
         domain = param["domain"]
         attribute = param.get("attribute_type", "samAccountName")
-        attribute_type = ATTRIBUTE_TYPES.get(attribute)
+        attribute_type = consts.ATTRIBUTE_TYPES.get(attribute)
 
         data = f"""{{
             entities({attribute_type}: {self._graphql_string(username)}
@@ -489,7 +489,7 @@ class PreemptConnector(BaseConnector):
         username = param["username"]
         domain = param["domain"]
         attribute = param.get("attribute_type", "samAccountName")
-        attribute_type = ATTRIBUTE_TYPES.get(attribute)
+        attribute_type = consts.ATTRIBUTE_TYPES.get(attribute)
 
         data = f"""mutation {{
             addEntitiesToWatchList(input: {{ entityQuery: {{ {attribute_type}: {self._graphql_string(username)}, domains: {self._graphql_string(domain)} }} }})
@@ -533,7 +533,7 @@ class PreemptConnector(BaseConnector):
         username = param["username"]
         domain = param["domain"]
         attribute = param.get("attribute_type", "samAccountName")
-        attribute_type = ATTRIBUTE_TYPES.get(attribute)
+        attribute_type = consts.ATTRIBUTE_TYPES.get(attribute)
 
         data = f"""mutation {{
             removeEntitiesFromWatchList(input: {{ entityQuery: {{ {attribute_type}: {self._graphql_string(username)}, domains: {self._graphql_string(domain)} }} }})
@@ -656,7 +656,7 @@ class PreemptConnector(BaseConnector):
         reason = param.get("reason")
         comment = param.get("comment")
 
-        if stage and stage not in PREEMPT_INCIDENT_STAGES:
+        if stage and stage not in consts.PREEMPT_INCIDENT_STAGES:
             return action_result.set_status(phantom.APP_ERROR, "Invalid incident life cycle stage")
 
         # Add a dictionary that is made up of the most important values from data into the summary
@@ -718,12 +718,12 @@ class PreemptConnector(BaseConnector):
             )
             if not comment:
                 return action_result.set_status(
-                    phantom.APP_ERROR, PREEMPT_INVALID_UPDATE_INCIDENT_PARAMS
+                    phantom.APP_ERROR, consts.PREEMPT_INVALID_UPDATE_INCIDENT_PARAMS
                 )
 
         if not stage and not reason and not comment:
             return action_result.set_status(
-                phantom.APP_ERROR, PREEMPT_INVALID_UPDATE_INCIDENT_PARAMS
+                phantom.APP_ERROR, consts.PREEMPT_INVALID_UPDATE_INCIDENT_PARAMS
             )
 
         # Return success, no need to set the message, only the status
@@ -732,11 +732,11 @@ class PreemptConnector(BaseConnector):
 
     def _get_artifact_id(self, sdi, container_id):
         config = self.get_config()
-        verify_server_cert = config.get(PREEMPT_JSON_VERIFY_SERVER_CERT, True)
+        verify_server_cert = config.get(consts.PREEMPT_JSON_VERIFY_SERVER_CERT, True)
         url = f'{self.get_phantom_base_url()}rest/artifact?_filter_source_data_identifier="{sdi}"&_filter_container_id={container_id}'
 
         try:
-            r = requests.get(url, verify=verify_server_cert, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r = requests.get(url, verify=verify_server_cert, timeout=consts.DEFAULT_REQUEST_TIMEOUT)
             resp_json = r.json()
         except Exception as e:
             self.debug_print("Unable to query Preempt artifact", e)
@@ -756,7 +756,7 @@ class PreemptConnector(BaseConnector):
 
     def _update_container(self, incident, container_id, last_time):
         config = self.get_config()
-        verify_server_cert = config.get(PREEMPT_JSON_VERIFY_SERVER_CERT, True)
+        verify_server_cert = config.get(consts.PREEMPT_JSON_VERIFY_SERVER_CERT, True)
         updated = dict()
         updated["data"] = incident
         updated["description"] = "{}: {}".format(incident["incidentId"], incident["type"])
@@ -768,7 +768,7 @@ class PreemptConnector(BaseConnector):
                 url,
                 data=json.dumps(updated),
                 verify=verify_server_cert,
-                timeout=DEFAULT_REQUEST_TIMEOUT,
+                timeout=consts.DEFAULT_REQUEST_TIMEOUT,
             )
             resp_json = r.json()
         except Exception as e:
@@ -823,13 +823,13 @@ class PreemptConnector(BaseConnector):
 
     def _get_container_id(self, incident_id):
         config = self.get_config()
-        verify_server_cert = config.get(PREEMPT_JSON_VERIFY_SERVER_CERT, True)
+        verify_server_cert = config.get(consts.PREEMPT_JSON_VERIFY_SERVER_CERT, True)
         url = f'{self.get_phantom_base_url()}rest/container?_filter_source_data_identifier="{incident_id}"&_filter_asset={self.get_asset_id()}'
         # url = '{0}rest/container?_filter_source_data_identifier="{1}"&_filter_asset={2}'.format(
         # "https://172.16.182.130/", incident_id, self.get_asset_id())
 
         try:
-            r = requests.get(url, verify=verify_server_cert, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r = requests.get(url, verify=verify_server_cert, timeout=consts.DEFAULT_REQUEST_TIMEOUT)
             resp_json = r.json()
         except Exception as e:
             self.debug_print("Unable to query Preempt incident container", e)
@@ -1121,7 +1121,7 @@ class PreemptConnector(BaseConnector):
             self._state = state
 
             if failed:
-                return action_result.set_status(phantom.APP_ERROR, PREEMPT_ERR_FAILURES)
+                return action_result.set_status(phantom.APP_ERROR, consts.PREEMPT_ERR_FAILURES)
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -1225,7 +1225,7 @@ if __name__ == "__main__":
             login_url = BaseConnector._get_phantom_base_url() + "/login"
 
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r = requests.get(login_url, verify=verify, timeout=consts.DEFAULT_REQUEST_TIMEOUT)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -1243,7 +1243,7 @@ if __name__ == "__main__":
                 verify=verify,
                 data=data,
                 headers=headers,
-                timeout=DEFAULT_REQUEST_TIMEOUT,
+                timeout=consts.DEFAULT_REQUEST_TIMEOUT,
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
