@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 4.0.0 <br>
 Product Vendor: Preempt <br>
 Product Name: Preempt Platform <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 This app implements various incident management and investigative actions
 

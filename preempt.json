@@ -14,8 +14,8 @@
     "utctime_updated": "2026-07-17T22:43:14.856603Z",
     "package_name": "phantom_preempt",
     "main_module": "preempt_connector.py",
-    "python_version": "3",
-    "min_phantom_version": "6.3.0",
+    "python_version": "3.9, 3.13",
+    "min_phantom_version": "7.0.0",
     "fips_compliant": false,
     "app_wizard_version": "1.0.0",
     "configuration": {
