@@ -1,4 +1,4 @@
-# File: preempt_connector.py
+# This source file is preempt_connector.py.
 #
 # Copyright (c) 2019-2026 Splunk Inc.
 #
@@ -825,8 +825,6 @@ class PreemptConnector(BaseConnector):
         config = self.get_config()
         verify_server_cert = config.get(consts.PREEMPT_JSON_VERIFY_SERVER_CERT, True)
         url = f'{self.get_phantom_base_url()}rest/container?_filter_source_data_identifier="{incident_id}"&_filter_asset={self.get_asset_id()}'
-        # url = '{0}rest/container?_filter_source_data_identifier="{1}"&_filter_asset={2}'.format(
-        # "https://172.16.182.130/", incident_id, self.get_asset_id())
 
         try:
             r = requests.get(url, verify=verify_server_cert, timeout=consts.DEFAULT_REQUEST_TIMEOUT)
