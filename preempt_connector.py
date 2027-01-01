@@ -75,7 +75,7 @@ class PreemptConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines).encode("ascii", "ignore").strip()
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         if error_text:
@@ -789,7 +789,7 @@ class PreemptConnector(BaseConnector):
                     "{}-{}-{}".format(container_id, "comment", comment["timestamp"]), container_id
                 ):
                     self._handle_comment(comment, container_id, "Comment", artifact_list)
-        except:
+        except BaseException:
             pass
 
         # Check for and add compromised entities as artifacts
@@ -802,7 +802,7 @@ class PreemptConnector(BaseConnector):
                     self._handle_compromised_entity(
                         entity, container_id, "Compromised Entity", artifact_list
                     )
-        except:
+        except BaseException:
             pass
 
         # Check for and add alert events as artifacts
@@ -812,7 +812,7 @@ class PreemptConnector(BaseConnector):
                     "{}-{}-{}".format(container_id, "alertEvent", event["timestamp"]), container_id
                 ):
                     self._handle_alert_event(event, container_id, "Alert Event", artifact_list)
-        except:
+        except BaseException:
             pass
 
         if len(artifact_list) > 0:
@@ -946,7 +946,7 @@ class PreemptConnector(BaseConnector):
         try:
             for comment in incident["comments"]:
                 self._handle_comment(comment, container_id, "Comment", artifact_list)
-        except:
+        except BaseException:
             pass
 
         # Check for and add compromised entities as artifacts
@@ -955,14 +955,14 @@ class PreemptConnector(BaseConnector):
                 self._handle_compromised_entity(
                     entity, container_id, "Compromised Entity", artifact_list
                 )
-        except:
+        except BaseException:
             pass
 
         # Check for and add alert events as artifacts
         try:
             for event in incident["alertEvents"]:
                 self._handle_alert_event(event, container_id, "Alert Event", artifact_list)
-        except:
+        except BaseException:
             pass
 
         ret_val, message, resp = self.save_artifacts(artifact_list)
@@ -1114,7 +1114,7 @@ class PreemptConnector(BaseConnector):
                 utc_time = datetime.strptime(str(new_last_time), "%Y-%m-%dT%H:%M:%S.%fZ")
                 epoch_time = (utc_time - datetime(1970, 1, 1)).total_seconds()
                 state["last_time"] = epoch_time
-            except:
+            except BaseException:
                 state["last_time"] = str(new_last_time)
 
             # Set self._state to state. It will be saved in finalize()
